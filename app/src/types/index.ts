@@ -1,4 +1,4 @@
-export type Category = 'mutual_fund' | 'stock' | 'bond' | 'cash';
+export type Category = 'mutual_fund' | 'stock' | 'bond' | 'cash' | 'pension';
 export type Owner = 'self' | 'spouse' | 'child';
 
 export interface SnapshotEntry {
@@ -44,6 +44,7 @@ export interface ChartDataPoint extends Record<string, unknown> {
   stock: number;
   bond: number;
   cash: number;
+  pension: number;
   total: number;
 }
 
@@ -58,5 +59,6 @@ export interface MonthlyDiff {
     stock: number | null;
     bond: number | null;
     cash: number | null;
+    pension: number | null;
   };
 }

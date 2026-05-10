@@ -12,7 +12,7 @@ type Mode = 'category' | 'owner';
 
 export default function GraphScreen() {
   const [mode, setMode] = useState<Mode>('category');
-  const { chartData, ownerChartData, monthlyDiffs, loading, error, reload } = useChartData(6);
+  const { chartData, ownerChartData, monthlyDiffs, ownerMonthlyDiffs, loading, error, reload } = useChartData(6);
 
   useFocusEffect(
     useCallback(() => {
@@ -40,7 +40,7 @@ export default function GraphScreen() {
           <View style={styles.chartCard}>
             <StackedBarChart data={chartData} ownerData={ownerChartData} mode={mode} />
           </View>
-          <MonthlyDataTable diffs={monthlyDiffs} />
+          <MonthlyDataTable mode={mode} diffs={monthlyDiffs} ownerDiffs={ownerMonthlyDiffs} />
         </ScrollView>
       )}
     </SafeAreaView>

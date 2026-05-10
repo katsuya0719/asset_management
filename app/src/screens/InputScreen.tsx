@@ -17,6 +17,12 @@ import AssetInputRow, { RowData } from '../components/input/AssetInputRow';
 import { useSnapshots } from '../hooks/useSnapshots';
 import { Colors } from '../constants/colors';
 
+function formatSavedAt(isoString: string): string {
+  const d = new Date(isoString);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
 let rowIdCounter = 0;
 const newRowId = () => `row_${++rowIdCounter}`;
 
@@ -40,6 +46,7 @@ export default function InputScreen() {
   const [month, setMonth] = useState(now.getMonth() + 1);
   const [rows, setRows] = useState<RowData[]>([createDefaultRow()]);
   const [saveSuccess, setSaveSuccess] = useState(false);
+  const [savedAt, setSavedAt] = useState<string | null>(null);
   const { saveSnapshot, loadSnapshot, loading } = useSnapshots();
 
   const loadExisting = useCallback(async () => {
@@ -53,8 +60,10 @@ export default function InputScreen() {
           amount: String(e.amount),
         }))
       );
+      setSavedAt(snapshot.updated_at);
     } else {
       setRows([createDefaultRow()]);
+      setSavedAt(null);
     }
   }, [year, month]);
 
@@ -105,6 +114,7 @@ export default function InputScreen() {
         }))
       );
       setSaveSuccess(true);
+      setSavedAt(new Date().toISOString());
       setTimeout(() => setSaveSuccess(false), 2000);
     } catch {
       Alert.alert('エラー', '保存に失敗しました');
@@ -127,6 +137,11 @@ export default function InputScreen() {
           onPrev={handlePrev}
           onNext={handleNext}
         />
+        {savedAt && (
+          <Text style={styles.savedAtText}>
+            最終更新：{formatSavedAt(savedAt)}
+          </Text>
+        )}
         <ScrollView
           style={styles.scroll}
           contentContainerStyle={styles.scrollContent}
@@ -174,6 +189,12 @@ const styles = StyleSheet.create({
     fontSize: 24,
     fontWeight: '700',
     color: Colors.darkGreen,
+  },
+  savedAtText: {
+    fontSize: 12,
+    color: Colors.textSecondary,
+    textAlign: 'center',
+    marginBottom: 4,
   },
   scroll: { flex: 1 },
   scrollContent: {

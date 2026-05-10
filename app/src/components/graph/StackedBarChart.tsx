@@ -14,7 +14,7 @@ interface Props {
   mode: Mode;
 }
 
-const CATEGORY_KEYS = ['mutual_fund', 'stock', 'bond', 'cash'] as const;
+const CATEGORY_KEYS = ['mutual_fund', 'stock', 'bond', 'cash', 'pension'] as const;
 const OWNER_KEYS = ['self', 'spouse', 'child'] as const;
 const OWNER_COLORS = ['#00754A', '#2196F3', '#FF9800'];
 
@@ -38,7 +38,8 @@ function Legend({ mode }: { mode: Mode }) {
 
 export default function StackedBarChart({ data, ownerData, mode }: Props) {
   const { width } = useWindowDimensions();
-  const chartWidth = width - 64; // card padding
+  // 16px marginHorizontal × 2 (card) + 16px padding × 2 (card inner) + 40px yAxis label area
+  const chartWidth = width - 88;
 
   if (data.length === 0) {
     return (
@@ -56,6 +57,7 @@ export default function StackedBarChart({ data, ownerData, mode }: Props) {
         { value: d.stock,       color: CategoryColors.stock },
         { value: d.bond,        color: CategoryColors.bond },
         { value: d.cash,        color: CategoryColors.cash },
+        { value: d.pension,     color: CategoryColors.pension },
       ],
     }));
 

@@ -22,4 +22,5 @@ export const CategoryColors: Record<string, string> = {
   stock: '#2196F3',
   bond: '#FF9800',
   cash: '#9E9E9E',
+  pension: '#9C27B0',
 };

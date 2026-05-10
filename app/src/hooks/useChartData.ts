@@ -17,10 +17,24 @@ export interface OwnerDataPoint extends Record<string, unknown> {
   total: number;
 }
 
+export interface OwnerMonthlyDiff {
+  month: string;
+  year: number;
+  month_num: number;
+  total: number;
+  diff: number | null;
+  ownerDiffs: {
+    self: number | null;
+    spouse: number | null;
+    child: number | null;
+  };
+}
+
 export function useChartData(monthCount = 6) {
   const [chartData, setChartData] = useState<ChartDataPoint[]>([]);
   const [ownerChartData, setOwnerChartData] = useState<OwnerDataPoint[]>([]);
   const [monthlyDiffs, setMonthlyDiffs] = useState<MonthlyDiff[]>([]);
+  const [ownerMonthlyDiffs, setOwnerMonthlyDiffs] = useState<OwnerMonthlyDiff[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -28,11 +42,10 @@ export function useChartData(monthCount = 6) {
     setLoading(true);
     setError(null);
     try {
-      // Fetch one extra for diff calculation
       const snapshots = await getSnapshotsByRange(monthCount + 1);
 
       const allPoints: ChartDataPoint[] = snapshots.map((s) => {
-        const totals = { mutual_fund: 0, stock: 0, bond: 0, cash: 0 };
+        const totals = { mutual_fund: 0, stock: 0, bond: 0, cash: 0, pension: 0 };
         for (const e of s.entries) {
           totals[e.category as keyof typeof totals] += e.amount;
         }
@@ -65,11 +78,10 @@ export function useChartData(monthCount = 6) {
       setChartData(displayPoints);
       setOwnerChartData(displayOwnerPoints);
 
-      // Diffs: compare each display point to the point before it in allPoints
+      // カテゴリー別 diffs
       const diffs: MonthlyDiff[] = displayPoints.map((point) => {
         const idxInAll = allPoints.indexOf(point);
         const prev = idxInAll > 0 ? allPoints[idxInAll - 1] : null;
-
         return {
           month: point.month,
           year: point.year,
@@ -81,11 +93,31 @@ export function useChartData(monthCount = 6) {
             stock: prev !== null ? point.stock - prev.stock : null,
             bond: prev !== null ? point.bond - prev.bond : null,
             cash: prev !== null ? point.cash - prev.cash : null,
+            pension: prev !== null ? point.pension - prev.pension : null,
+          },
+        };
+      });
+
+      // 所有者別 diffs
+      const ownerDiffs: OwnerMonthlyDiff[] = displayOwnerPoints.map((point) => {
+        const idxInAll = allOwnerPoints.indexOf(point);
+        const prev = idxInAll > 0 ? allOwnerPoints[idxInAll - 1] : null;
+        return {
+          month: point.month as string,
+          year: point.year as number,
+          month_num: point.month_num as number,
+          total: point.total as number,
+          diff: prev !== null ? (point.total as number) - (prev.total as number) : null,
+          ownerDiffs: {
+            self:   prev !== null ? (point.self as number)   - (prev.self as number)   : null,
+            spouse: prev !== null ? (point.spouse as number) - (prev.spouse as number) : null,
+            child:  prev !== null ? (point.child as number)  - (prev.child as number)  : null,
           },
         };
       });
 
       setMonthlyDiffs(diffs);
+      setOwnerMonthlyDiffs(ownerDiffs);
     } catch (e) {
       setError('データの読み込みに失敗しました');
     } finally {
@@ -97,5 +129,5 @@ export function useChartData(monthCount = 6) {
     load();
   }, [monthCount]);
 
-  return { chartData, ownerChartData, monthlyDiffs, loading, error, reload: load };
+  return { chartData, ownerChartData, monthlyDiffs, ownerMonthlyDiffs, loading, error, reload: load };
 }
