@@ -17,6 +17,7 @@ export function useSnapshots() {
       try {
         await snapshotRepository.upsertSnapshot(year, month, entries);
       } catch (e) {
+        console.error('Save snapshot failed:', e);
         setError('保存に失敗しました');
         throw e;
       } finally {
@@ -33,6 +34,7 @@ export function useSnapshots() {
       try {
         return await snapshotRepository.getSnapshotByYearMonth(year, month);
       } catch (e) {
+        console.error('Load snapshot failed:', e);
         setError('データの読み込みに失敗しました');
         return null;
       } finally {

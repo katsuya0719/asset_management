@@ -5,6 +5,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import CategoryToggle from '../components/graph/CategoryToggle';
 import StackedBarChart from '../components/graph/StackedBarChart';
 import MonthlyDataTable from '../components/graph/MonthlyDataTable';
+import ErrorMessage from '../components/common/ErrorMessage';
 import { useChartData } from '../hooks/useChartData';
 import { Colors } from '../constants/colors';
 
@@ -29,6 +30,8 @@ export default function GraphScreen() {
         <View style={styles.center}>
           <ActivityIndicator size="large" color={Colors.ctaGreen} />
         </View>
+      ) : error ? (
+        <ErrorMessage message={error} onRetry={reload} />
       ) : chartData.length === 0 ? (
         <View style={styles.center}>
           <Text style={styles.emptyTitle}>データがありません</Text>

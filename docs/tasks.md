@@ -159,18 +159,18 @@ Phase 4 が完了してデータが入るようになってから、Phase 5・6 
 - [x] フックはインターフェース経由で利用（実装の差し替えで V2.5 に対応できる状態にする）
 
 **V2-4: Supabase セットアップ**
-- [ ] Supabase プロジェクト作成
-- [ ] テーブル作成: `households` / `household_members` / `snapshots` / `snapshot_entries`（UUID 主キー、`household_id` 付き）
-- [ ] 制約: `UNIQUE(household_id, year, month)`、`UNIQUE(snapshot_id, category, owner)`
-- [ ] RLS 有効化と、世帯メンバーのみ読み書き可能なポリシー
-- [ ] Supabase Auth（メール or マジックリンク）を設定
-- [ ] マイグレーション SQL を `supabase/migrations/` で管理
+- [x] Supabase プロジェクト作成
+- [x] テーブル作成: `households` / `household_members` / `snapshots` / `snapshot_entries`（UUID 主キー、`household_id` 付き）
+- [x] 制約: `UNIQUE(household_id, year, month)`、`UNIQUE(snapshot_id, category, owner)`
+- [x] RLS 有効化と、世帯メンバーのみ読み書き可能なポリシー
+- [x] Supabase Auth（メール or マジックリンク）を設定
+- [x] マイグレーション SQL を `supabase/migrations/` で管理
 
 **V2-5: モバイルを Supabase に接続**
-- [ ] `SupabaseSnapshotRepository` を実装して差し替え
-- [ ] ログイン画面とセッション管理
-- [ ] 既存ローカルデータを Supabase へアップロードする移行処理（1回限り）
-- [ ] 通信失敗時のエラー表示（V2 ではオフライン非対応）
+- [x] `SupabaseSnapshotRepository` を実装して差し替え
+- [x] ログイン画面とセッション管理
+- [x] 既存ローカルデータを Supabase へアップロードする移行処理（1回限り）
+- [x] 通信失敗時のエラー表示（V2 ではオフライン非対応）
 
 **V2-6: monorepo 化と共通コード**
 - [ ] `apps/mobile` / `apps/web` / `packages/shared` 構成に再編

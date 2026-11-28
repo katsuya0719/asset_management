@@ -1,16 +1,32 @@
 import React from 'react';
-import { View, Text, ScrollView, ActivityIndicator, StyleSheet } from 'react-native';
+import { View, Text, ScrollView, ActivityIndicator, TouchableOpacity, Alert, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import { useCallback } from 'react';
 import TotalAssetCard from '../components/dashboard/TotalAssetCard';
 import BreakdownList from '../components/dashboard/BreakdownList';
+import ErrorMessage from '../components/common/ErrorMessage';
+import { useAuth } from '../contexts/AuthContext';
 import { useDashboardData } from '../hooks/useDashboardData';
 import { Colors } from '../constants/colors';
 
 export default function DashboardScreen() {
   const { snapshot, totalAmount, categoryTotals, ownerTotals, previousMonthTotal, loading, error, reload } =
     useDashboardData();
+  const { signOut } = useAuth();
+
+  const handleSignOut = () => {
+    Alert.alert('ログアウト', 'ログアウトしますか？', [
+      { text: 'キャンセル', style: 'cancel' },
+      {
+        text: 'ログアウト',
+        style: 'destructive',
+        onPress: () => {
+          signOut().catch(() => Alert.alert('エラー', 'ログアウトに失敗しました'));
+        },
+      },
+    ]);
+  };
 
   useFocusEffect(
     useCallback(() => {
@@ -32,9 +48,14 @@ export default function DashboardScreen() {
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <View style={styles.header}>
         <Text style={styles.title}>資産管理</Text>
+        <TouchableOpacity onPress={handleSignOut}>
+          <Text style={styles.signOut}>ログアウト</Text>
+        </TouchableOpacity>
       </View>
       <ScrollView contentContainerStyle={styles.scrollContent}>
-        {snapshot ? (
+        {error ? (
+          <ErrorMessage message={error} onRetry={reload} />
+        ) : snapshot ? (
           <>
             <TotalAssetCard
               totalAmount={totalAmount}
@@ -65,6 +86,9 @@ export default function DashboardScreen() {
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: Colors.background },
   header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
     paddingHorizontal: 20,
     paddingTop: 8,
     paddingBottom: 16,
@@ -73,6 +97,10 @@ const styles = StyleSheet.create({
     fontSize: 24,
     fontWeight: '700',
     color: Colors.darkGreen,
+  },
+  signOut: {
+    fontSize: 14,
+    color: Colors.textSecondary,
   },
   scrollContent: {
     paddingBottom: 24,
