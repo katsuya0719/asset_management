@@ -2,15 +2,15 @@ export type Category = 'mutual_fund' | 'stock' | 'bond' | 'cash';
 export type Owner = 'self' | 'spouse' | 'child';
 
 export interface SnapshotEntry {
-  id?: number;
-  snapshot_id?: number;
+  id?: string;
+  snapshot_id?: string;
   category: Category;
   owner: Owner;
   amount: number;
 }
 
 export interface Snapshot {
-  id: number;
+  id: string;
   year: number;
   month: number;
   created_at: string;

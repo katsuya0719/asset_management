@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { upsertSnapshot, getSnapshotByYearMonth } from '../services/database';
+import { snapshotRepository } from '../repositories';
 import { Snapshot, SnapshotEntry } from '../types';
 
 export function useSnapshots() {
@@ -15,7 +15,7 @@ export function useSnapshots() {
       setLoading(true);
       setError(null);
       try {
-        await upsertSnapshot(year, month, entries);
+        await snapshotRepository.upsertSnapshot(year, month, entries);
       } catch (e) {
         setError('保存に失敗しました');
         throw e;
@@ -31,7 +31,7 @@ export function useSnapshots() {
       setLoading(true);
       setError(null);
       try {
-        return await getSnapshotByYearMonth(year, month);
+        return await snapshotRepository.getSnapshotByYearMonth(year, month);
       } catch (e) {
         setError('データの読み込みに失敗しました');
         return null;

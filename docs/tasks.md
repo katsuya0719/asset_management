@@ -138,9 +138,69 @@ Phase 4 が完了してデータが入るようになってから、Phase 5・6 
 
 ## 将来対応（V2以降）
 
-### V2: 自宅サーバー同期
-- [ ] 自宅iMac Node.js サーバー構築
-- [ ] WiFi検出・自動同期機能
+### V2: Supabase + Next.js Web アプリ（PowerSync は V2.5 で導入）
+設計は `architecture.md` の「V2 / V2.5」を参照。V2 ではモバイルも Web も Supabase を直接読み書きする（オンライン前提）。オフライン対応は V2.5 の PowerSync で戻す。
+
+**V2-1: 公開前の準備**
+- [x] ルートに `.gitignore` を追加（`*.db` `*.sqlite*` `*.csv` `.env*`）
+- [x] `.claude/settings.local.json` と `.DS_Store` を追跡から外す（`git rm --cached`）
+- [x] README.md 作成
+
+**V2-2: スキーマ準備（ローカル SQLite のまま）**
+- [x] 主キーを `INTEGER AUTOINCREMENT` から UUID（クライアント生成）に変更
+- [x] `snapshot_entries` に `UNIQUE(snapshot_id, category, owner)` を追加
+- [x] 保存処理を「全削除→再 INSERT」から UPSERT に変更
+- [x] 既存ローカルデータのマイグレーション（既存行に UUID を付与）
+- [x] 型定義（`id: string`）と、`id` を使う箇所の修正
+
+**V2-3: データアクセス層の抽象化**
+- [x] `SnapshotRepository` インターフェースを定義（`upsertSnapshot` / `getLatestSnapshot` / `getSnapshotByYearMonth` / `getSnapshotsByRange` / `deleteSnapshot`）
+- [x] 現在の `database.ts` を `SqliteSnapshotRepository` として実装
+- [x] フックはインターフェース経由で利用（実装の差し替えで V2.5 に対応できる状態にする）
+
+**V2-4: Supabase セットアップ**
+- [ ] Supabase プロジェクト作成
+- [ ] テーブル作成: `households` / `household_members` / `snapshots` / `snapshot_entries`（UUID 主キー、`household_id` 付き）
+- [ ] 制約: `UNIQUE(household_id, year, month)`、`UNIQUE(snapshot_id, category, owner)`
+- [ ] RLS 有効化と、世帯メンバーのみ読み書き可能なポリシー
+- [ ] Supabase Auth（メール or マジックリンク）を設定
+- [ ] マイグレーション SQL を `supabase/migrations/` で管理
+
+**V2-5: モバイルを Supabase に接続**
+- [ ] `SupabaseSnapshotRepository` を実装して差し替え
+- [ ] ログイン画面とセッション管理
+- [ ] 既存ローカルデータを Supabase へアップロードする移行処理（1回限り）
+- [ ] 通信失敗時のエラー表示（V2 ではオフライン非対応）
+
+**V2-6: monorepo 化と共通コード**
+- [ ] `apps/mobile` / `apps/web` / `packages/shared` 構成に再編
+- [ ] 共通化: 型定義、`categories.ts`、集計・前月比ロジック、金額フォーマット、リポジトリのインターフェース
+
+**V2-7: Next.js Web アプリ**
+- [ ] Next.js (App Router) プロジェクト作成
+- [ ] Supabase Auth ログイン
+- [ ] ダッシュボード / グラフ / 記録の各画面（`SupabaseSnapshotRepository` を共有）
+- [ ] モバイルとのデータ共有を確認
+
+### V2.5: PowerSync 導入（オフラインファースト同期）
+V2 完了後に、データアクセス層を PowerSync に差し替える。Supabase 側のテーブルは V2 のものをそのまま使う。
+
+**V2.5-1: PowerSync セットアップ**
+- [ ] PowerSync Service を作成し Supabase Postgres に接続（logical replication 用の publication / ロール）
+- [ ] sync rules を定義（ログインユーザーの世帯のデータのみ配信）
+- [ ] クライアント側スキーマ定義（`snapshots` / `snapshot_entries`）
+
+**V2.5-2: モバイル移行**
+- [ ] development build に切り替え（Expo Go から移行）
+- [ ] PowerSync SDK 導入、`PowerSyncSnapshotRepository` を実装して差し替え
+- [ ] BackendConnector 実装（`fetchCredentials` / `uploadData`）
+- [ ] 同期状態の表示（オフライン / 同期中 / 完了）
+- [ ] 2端末での動作確認（オフライン編集 → 復帰後に同期）
+
+**V2.5-3: Web 移行**
+- [ ] PowerSync Web SDK 導入（Client Component 限定）
+- [ ] Web 側のリポジトリも PowerSync 実装に差し替え
+- [ ] モバイルとの同期確認
 
 ### V3: 資産・負債の分離表示
 資産（投資信託/株/債券/現金/不動産）と負債（住宅ローン等）を区別して管理する。

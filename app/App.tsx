@@ -3,7 +3,7 @@ import { NavigationContainer } from '@react-navigation/native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { View, ActivityIndicator } from 'react-native';
-import { initDatabase } from './src/services/database';
+import { snapshotRepository } from './src/repositories';
 import AppNavigator from './src/navigation/AppNavigator';
 import { Colors } from './src/constants/colors';
 
@@ -11,7 +11,7 @@ export default function App() {
   const [dbReady, setDbReady] = useState(false);
 
   useEffect(() => {
-    initDatabase()
+    snapshotRepository.init()
       .then(() => setDbReady(true))
       .catch((e) => {
         console.error('DB init failed:', e);

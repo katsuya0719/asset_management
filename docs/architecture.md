@@ -6,7 +6,10 @@
 |---|---|
 | フレームワーク | React Native + Expo (TypeScript) |
 | ナビゲーション | React Navigation v6 (Bottom Tabs) |
-| データ永続化 | expo-sqlite (ローカル SQLite) |
+| データ永続化 | expo-sqlite (ローカル SQLite)。V2 で Supabase、V2.5 で PowerSync を導入（下記参照） |
+| Web アプリ（V2） | Next.js |
+| バックエンド（V2） | Supabase (Postgres / Auth) |
+| 同期（V2.5） | PowerSync |
 | チャート | victory-native |
 | 状態管理 | React hooks のみ（外部ライブラリなし） |
 
@@ -195,17 +198,79 @@ GraphScreen (StackedBarChart + MonthlyDataTable)
 
 ## V2 以降の拡張方針
 
-### 自宅iMacサーバー同期（V2）
+### V2: Supabase + Next.js（オンライン前提）
+
+モバイルアプリと Next.js の Web アプリが、同じ Supabase Postgres を直接読み書きする。
 
 ```
-[iPhone SQLite] ──自宅WiFi接続時──▶ [iMac: Node.js + SQLite/PostgreSQL]
-                                            ↑
-                                     [妻のiPhone SQLite]
+[Expo app]  ──┐
+              ├── Supabase (Postgres + Auth + RLS)
+[Next.js]   ──┘
 ```
 
-- オフラインファースト設計を維持
-- 同期はバックグラウンドで自動実行
-- コンフリクトは「更新日時が新しい方が勝つ」ルール
+**方針**
+
+- データアクセスは `SnapshotRepository` インターフェースの背後に隠す。フックと画面は実装を知らない。
+- 実装は差し替え可能にする: `SqliteSnapshotRepository`（V1）→ `SupabaseSnapshotRepository`（V2）→ `PowerSyncSnapshotRepository`（V2.5）。
+- 型定義・カテゴリ定数・集計ロジック・リポジトリのインターフェースは `packages/shared` で共有する（monorepo: `apps/mobile` / `apps/web` / `packages/shared`）。
+- V2 ではモバイルもオンライン必須になる（オフラインは V2.5 で復活）。
+- **ORM は現時点では導入しない**。V1 は `expo-sqlite` で生の SQL を書く。`SnapshotRepository` は保存先を差し替えるための抽象化であり、ORM の代わりではない。
+  - 理由: テーブルが少なく（月次スナップショット中心）、メソッドも 5 つだけで、ORM の利点が小さい。また V2 の Supabase や V2.5 の PowerSync は独自の API・スキーマ定義を持つため、単一の ORM で統一できない。
+  - 導入の目安: テーブルが 4〜5 個を超える、JOIN を使うクエリが増える、または SQLite と Postgres の両スキーマを長期に維持する見込みが出たとき。
+  - 導入する場合は Drizzle を候補とし、各 Repository 実装（例: `SqliteSnapshotRepository`）の内部に閉じ込める。インターフェースの外側（フック・画面）は変更しない。
+
+**スキーマ変更（同期を見据えて V2 で実施）**
+
+| 項目 | 現状 | V2 |
+|---|---|---|
+| 主キー | `INTEGER AUTOINCREMENT` | `UUID`（クライアントで生成） |
+| 保存方式 | entries を全削除して再 INSERT | `(snapshot_id, category, owner)` を自然キーにして UPSERT |
+| 所有者 | `owner` 文字列のみ | `household_id` を追加し、世帯メンバー全員が閲覧・編集可能 |
+| 同月重複 | `UNIQUE(year, month)` | `UNIQUE(household_id, year, month)` |
+| 削除 | 物理削除 | 物理削除のまま（PowerSync は削除操作もキューで伝播する） |
+
+**アクセス制御**: Supabase Auth のユーザーが `household_members` に属する世帯の行だけを、RLS で読み書き可能にする。
+
+### V2.5: PowerSync によるオフラインファースト同期
+
+V2 の Supabase を正本としたまま、クライアントにローカル SQLite を戻し、PowerSync で同期する。
+
+```
+[Expo app]   SQLite (PowerSync) ──┐
+                                  ├── PowerSync Service ◀── Supabase Postgres (source of truth)
+[Next.js]    SQLite/wa-sqlite  ───┘          ▲                      ▲
+             (PowerSync Web SDK)             │ sync rules           │ Auth (JWT) / RLS
+                                             └──────────────────────┘
+```
+
+**役割分担**
+
+| 要素 | 役割 |
+|---|---|
+| Supabase Postgres | データの正本（V2 と同じテーブル） |
+| Supabase Auth | ログイン。発行した JWT を PowerSync の認証にも使う |
+| PowerSync Service | Postgres の変更をクライアントへ配信（sync rules でフィルタ） |
+| PowerSync SDK (RN / Web) | クライアント側の SQLite 管理、読み取りの購読、書き込みキュー |
+| Backend Connector | クライアントの書き込みキューを Supabase へ反映する `uploadData` を実装 |
+
+**書き込みの流れ**
+
+```
+UI → PowerSync ローカル SQLite に即時書き込み（オフラインでも動く）
+   → アップロードキュー → connector.uploadData() → Supabase (PostgREST)
+   → Postgres 更新 → PowerSync Service が他端末へ配信
+```
+
+**V2 → V2.5 の変更点**: `PowerSyncSnapshotRepository` を追加して差し替えるだけで、画面とフックは変更しない。V2 のテーブルはそのまま使う。
+
+**競合解決**: PowerSync は行単位の last-write-wins。入力が月次で同時編集が稀なため許容する。
+
+**制約・注意**
+
+- PowerSync の SDK はネイティブモジュールを使うため、Expo Go では動かず development build が必要。
+- Next.js 側の SDK はブラウザ専用（wa-sqlite / Web Worker）。Client Component 内でのみ初期化する。
+- リポジトリは public にする想定。`.env` と Supabase の service role key はコミットしない。anon key は公開前提だが、RLS を必ず有効にすること。
+- 実装前に PowerSync / Supabase の最新ドキュメントで SDK のパッケージ名・API・Expo 対応状況を確認する。
 
 ### 資産・負債の分離表示（V3）
 
