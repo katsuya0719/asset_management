@@ -89,17 +89,43 @@ snapshot_entries
 
 ## フォルダ構成
 
+npm workspaces の monorepo（V2-6）。
+
 ```
-src/
+.
+├── package.json               # workspaces: apps/*, packages/*
+├── apps/
+│   ├── mobile/                # Expo アプリ (@asset-management/mobile)
+│   │   └── src/               # 下記
+│   └── web/                   # Next.js アプリ（V2-7 で作成）
+├── packages/
+│   └── shared/                # @asset-management/shared（モバイル・Web 共通）
+│       └── src/
+│           ├── types.ts           # 共通型定義（Snapshot, Category, ...）
+│           ├── categories.ts      # カテゴリー/所有者の定数・ラベル・色
+│           ├── aggregation.ts     # 集計・前月比・グラフ用データ変換（純粋関数）
+│           ├── format.ts          # 金額・月ラベルのフォーマット
+│           ├── repository.ts      # SnapshotRepository インターフェース
+│           └── __tests__/         # node:test によるユニットテスト
+└── supabase/                  # マイグレーション SQL
+```
+
+`packages/shared` はビルドせず TypeScript のソースをそのまま公開する（Metro / Next.js がトランスパイルする）。React や React Native には依存させない。
+
+```
+apps/mobile/src/
 ├── navigation/
 │   └── AppNavigator.tsx       # ボトムタブナビゲーション
 │
 ├── screens/
 │   ├── DashboardScreen.tsx
 │   ├── GraphScreen.tsx
-│   └── InputScreen.tsx
+│   ├── InputScreen.tsx
+│   └── LoginScreen.tsx
 │
 ├── components/
+│   ├── common/
+│   │   └── ErrorMessage.tsx
 │   ├── dashboard/
 │   │   ├── TotalAssetCard.tsx     # 総資産カード
 │   │   └── BreakdownList.tsx      # カテゴリー/所有者別リスト
@@ -111,21 +137,23 @@ src/
 │       ├── MonthSelector.tsx      # 月選択（◀ 2026年5月 ▶）
 │       └── AssetInputRow.tsx      # カテゴリー/所有者/金額の1行
 │
-├── hooks/
-│   ├── useSnapshots.ts        # スナップショットのCRUD
+├── hooks/                     # 取得と状態管理のみ。計算は shared の aggregation
+│   ├── useSnapshots.ts        # スナップショットの保存・読み込み
 │   ├── useDashboardData.ts    # 最新月の集計データ
-│   ├── useChartData.ts        # グラフ用データ変換
-│   └── useMonthlyDiff.ts      # 前月比計算
+│   ├── useChartData.ts        # グラフ・月次差分データ
+│   └── useLocalMigrationPrompt.ts
 │
-├── services/
-│   └── database.ts            # SQLite初期化・クエリ
+├── repositories/              # SnapshotRepository の実装
+│   ├── index.ts               # 使う実装を選ぶ唯一の場所
+│   ├── SupabaseSnapshotRepository.ts
+│   └── SqliteSnapshotRepository.ts  # V1 のローカルデータ（移行用）
 │
-├── types/
-│   └── index.ts               # 共通型定義
+├── contexts/AuthContext.tsx
+├── lib/supabase.ts
+├── services/localMigration.ts # ローカルデータの一回限りのアップロード
 │
 └── constants/
-    ├── colors.ts              # カラーパレット（Starbucks系）
-    └── categories.ts          # カテゴリー/所有者定数
+    └── colors.ts              # UI カラーパレット（Starbucks系）
 ```
 
 ---

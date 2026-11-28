@@ -173,8 +173,8 @@ Phase 4 が完了してデータが入るようになってから、Phase 5・6 
 - [x] 通信失敗時のエラー表示（V2 ではオフライン非対応）
 
 **V2-6: monorepo 化と共通コード**
-- [ ] `apps/mobile` / `apps/web` / `packages/shared` 構成に再編
-- [ ] 共通化: 型定義、`categories.ts`、集計・前月比ロジック、金額フォーマット、リポジトリのインターフェース
+- [x] `apps/mobile` / `apps/web` / `packages/shared` 構成に再編
+- [x] 共通化: 型定義、`categories.ts`、集計・前月比ロジック、金額フォーマット、リポジトリのインターフェース
 
 **V2-7: Next.js Web アプリ**
 - [ ] Next.js (App Router) プロジェクト作成
