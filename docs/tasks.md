@@ -177,9 +177,9 @@ Phase 4 が完了してデータが入るようになってから、Phase 5・6 
 - [x] 共通化: 型定義、`categories.ts`、集計・前月比ロジック、金額フォーマット、リポジトリのインターフェース
 
 **V2-7: Next.js Web アプリ**
-- [ ] Next.js (App Router) プロジェクト作成
-- [ ] Supabase Auth ログイン
-- [ ] ダッシュボード / グラフ / 記録の各画面（`SupabaseSnapshotRepository` を共有）
+- [x] Next.js (App Router) プロジェクト作成
+- [x] Supabase Auth ログイン
+- [x] ダッシュボード / グラフ / 記録の各画面（`SupabaseSnapshotRepository` を共有）
 - [ ] モバイルとのデータ共有を確認
 
 ### V2.5: PowerSync 導入（オフラインファースト同期）

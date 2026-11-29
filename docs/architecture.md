@@ -89,15 +89,15 @@ snapshot_entries
 
 ## フォルダ構成
 
-npm workspaces の monorepo（V2-6）。
+pnpm workspaces の monorepo（V2-6）。パッケージマネージャは pnpm（`.npmrc` で `node-linker=hoisted`: Metro が pnpm の symlink 構成に対応しきれないため）。
 
 ```
 .
-├── package.json               # workspaces: apps/*, packages/*
+├── package.json               # pnpm-workspace.yaml: apps/*, packages/*
 ├── apps/
 │   ├── mobile/                # Expo アプリ (@asset-management/mobile)
 │   │   └── src/               # 下記
-│   └── web/                   # Next.js アプリ（V2-7 で作成）
+│   └── web/                   # Next.js アプリ (@asset-management/web)
 ├── packages/
 │   └── shared/                # @asset-management/shared（モバイル・Web 共通）
 │       └── src/
@@ -106,6 +106,7 @@ npm workspaces の monorepo（V2-6）。
 │           ├── aggregation.ts     # 集計・前月比・グラフ用データ変換（純粋関数）
 │           ├── format.ts          # 金額・月ラベルのフォーマット
 │           ├── repository.ts      # SnapshotRepository インターフェース
+│           ├── supabaseRepository.ts # SupabaseSnapshotRepository（UUID 生成関数を注入。モバイル・Web 共通）
 │           └── __tests__/         # node:test によるユニットテスト
 └── supabase/                  # マイグレーション SQL
 ```

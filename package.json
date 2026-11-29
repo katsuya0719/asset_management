@@ -1,13 +1,11 @@
 {
   "name": "asset-management",
   "private": true,
-  "workspaces": [
-    "apps/*",
-    "packages/*"
-  ],
   "scripts": {
-    "mobile": "npm run start --workspace @asset-management/mobile",
-    "typecheck": "npm run typecheck --workspaces --if-present",
-    "test": "npm run test --workspaces --if-present"
-  }
+    "mobile": "pnpm --filter @asset-management/mobile start",
+    "web": "pnpm --filter @asset-management/web dev",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "pnpm -r --if-present test"
+  },
+  "packageManager": "pnpm@11.28.8"
 }

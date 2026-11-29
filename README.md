@@ -47,7 +47,7 @@ Details: [docs/architecture.md](docs/architecture.md)
 
 ```
 .
-├── package.json         # npm workspaces root
+├── package.json         # pnpm workspace root (pnpm-workspace.yaml)
 ├── apps/
 │   ├── mobile/          # Expo (React Native) app
 │   │   └── src/
@@ -76,19 +76,19 @@ Details: [docs/architecture.md](docs/architecture.md)
 
 ### Run the mobile app
 
-Install from the repository root (npm workspaces installs every app and package at once):
+Install from the repository root (pnpm installs every app and package of the workspace at once; requires pnpm, e.g. `corepack enable`):
 
 ```bash
-npm install
+pnpm install
 cp apps/mobile/.env.example apps/mobile/.env   # then fill in your Supabase URL and anon key
-npm run mobile   # then press i (iOS) or a (Android)
+pnpm mobile   # then press i (iOS) or a (Android)
 ```
 
 ### Checks
 
 ```bash
-npm run typecheck   # all workspaces
-npm test            # unit tests of packages/shared (Node 22.6+)
+pnpm typecheck   # all workspaces
+pnpm test        # unit tests of packages/shared (Node 22.6+)
 ```
 
 The SQLite database file `asset_management.db` is created on the device the first time the app runs. It is never stored in this repository.
