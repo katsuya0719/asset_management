@@ -1,0 +1,9 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    // packages/shared imports its own files with ".ts" extensions (so Node can
+    // run its tests without a build step).
+    "allowImportingTsExtensions": true
+  }
+}

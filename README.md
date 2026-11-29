@@ -47,16 +47,21 @@ Details: [docs/architecture.md](docs/architecture.md)
 
 ```
 .
-├── app/                 # Expo (React Native) app
-│   └── src/
-│       ├── components/  # dashboard, graph and input components
-│       ├── constants/   # categories, owners, colors
-│       ├── hooks/       # data hooks (dashboard, chart, snapshots)
-│       ├── navigation/  # bottom tab navigator
-│       ├── screens/     # Dashboard, Graph, Input
-│       ├── services/    # database.ts (SQLite access)
-│       ├── types/
-│       └── utils/
+├── package.json         # npm workspaces root
+├── apps/
+│   ├── mobile/          # Expo (React Native) app
+│   │   └── src/
+│   │       ├── components/    # dashboard, graph and input components
+│   │       ├── constants/     # UI colors
+│   │       ├── hooks/         # data hooks (dashboard, chart, snapshots)
+│   │       ├── navigation/    # bottom tab navigator
+│   │       ├── repositories/  # SnapshotRepository implementations (Supabase, SQLite)
+│   │       └── screens/       # Dashboard, Graph, Input, Login
+│   └── web/             # Next.js app (planned, V2-7)
+├── packages/
+│   └── shared/          # code shared by mobile and web: types, categories,
+│                        # aggregation and diff logic, formatting, repository interface
+├── supabase/            # database migrations
 └── docs/
     ├── architecture.md  # design and data model
     └── tasks.md         # implementation task list
@@ -71,10 +76,19 @@ Details: [docs/architecture.md](docs/architecture.md)
 
 ### Run the mobile app
 
+Install from the repository root (npm workspaces installs every app and package at once):
+
 ```bash
-cd app
 npm install
-npm start        # then press i (iOS) or a (Android)
+cp apps/mobile/.env.example apps/mobile/.env   # then fill in your Supabase URL and anon key
+npm run mobile   # then press i (iOS) or a (Android)
+```
+
+### Checks
+
+```bash
+npm run typecheck   # all workspaces
+npm test            # unit tests of packages/shared (Node 22.6+)
 ```
 
 The SQLite database file `asset_management.db` is created on the device the first time the app runs. It is never stored in this repository.
