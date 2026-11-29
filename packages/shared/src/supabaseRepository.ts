@@ -1,12 +1,6 @@
-import { SupabaseClient } from '@supabase/supabase-js';
-import { randomUUID } from 'expo-crypto';
-import type {
-  Category,
-  Owner,
-  Snapshot,
-  SnapshotEntryInput,
-  SnapshotRepository,
-} from '@asset-management/shared';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Category, Owner, Snapshot } from './types.ts';
+import type { SnapshotEntryInput, SnapshotRepository } from './repository.ts';
 
 interface EntryRow {
   id: string;
@@ -46,8 +40,19 @@ function toSnapshot(row: SnapshotRow): Snapshot {
 
 export class SupabaseSnapshotRepository implements SnapshotRepository {
   private household: { userId: string; householdId: string } | null = null;
+  private readonly client: SupabaseClient;
+  private readonly generateId: () => string;
 
-  constructor(private readonly client: SupabaseClient) {}
+  /**
+   * @param client a supabase-js client (signed in; RLS scopes all queries)
+   * @param generateId UUID generator: `expo-crypto`'s randomUUID on mobile,
+   *   `crypto.randomUUID` on the web. Injected because this package must not
+   *   depend on a platform.
+   */
+  constructor(client: SupabaseClient, generateId: () => string) {
+    this.client = client;
+    this.generateId = generateId;
+  }
 
   async init(): Promise<void> {
     // Nothing to prepare: the schema lives in Supabase (supabase/migrations).
@@ -114,7 +119,7 @@ export class SupabaseSnapshotRepository implements SnapshotRepository {
         .eq('id', snapshotId);
       if (error) throw error;
     } else {
-      snapshotId = randomUUID();
+      snapshotId = this.generateId();
       const { error } = await this.client.from('snapshots').insert({
         id: snapshotId,
         household_id: householdId,
@@ -151,7 +156,7 @@ export class SupabaseSnapshotRepository implements SnapshotRepository {
     if (merged.size > 0) {
       // Reuse existing ids so that upserting never rewrites a primary key.
       const rows = Array.from(merged.entries()).map(([key, entry]) => ({
-        id: idByKey.get(key) ?? randomUUID(),
+        id: idByKey.get(key) ?? this.generateId(),
         snapshot_id: snapshotId,
         category: entry.category,
         owner: entry.owner,

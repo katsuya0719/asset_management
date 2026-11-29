@@ -1,12 +1,19 @@
 # apps/web
 
-Next.js web app. Not created yet: this is task **V2-7** in [docs/tasks.md](../../docs/tasks.md).
+Next.js (App Router) web app. It reads and writes the same Supabase Postgres as the mobile app, through the shared `SupabaseSnapshotRepository` (`packages/shared`).
 
-When it is created:
+## Setup
 
-- Depend on the shared package: `"@asset-management/shared": "*"` in `package.json`.
-- `packages/shared` ships TypeScript source (no build step), so add it to `transpilePackages` in `next.config.ts`:
+```bash
+cp apps/web/.env.example apps/web/.env.local   # fill in the Supabase URL and anon (publishable) key
+pnpm install                                    # at the repo root
+pnpm web                                        # http://localhost:3000
+```
 
-  ```ts
-  const nextConfig = { transpilePackages: ['@asset-management/shared'] };
-  ```
+Sign in with a user that belongs to a household (`household_members`), the same as on mobile.
+
+## Notes
+
+- Everything is client-side: the Supabase session lives in the browser (localStorage) and data is fetched from Client Components. This matches V2.5, where the PowerSync Web SDK is browser-only.
+- `packages/shared` ships TypeScript source (no build step), so it is listed in `transpilePackages` in `next.config.ts`.
+- Pages: `/` (dashboard), `/graph`, `/input`, `/login`.

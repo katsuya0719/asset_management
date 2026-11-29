@@ -15,7 +15,11 @@
     "test": "node --experimental-strip-types --no-warnings --test \"src/**/*.test.ts\""
   },
   "devDependencies": {
+    "@supabase/supabase-js": "^2.119.2",
     "@types/node": "^22.0.0",
     "typescript": "~6.0.3"
+  },
+  "peerDependencies": {
+    "@supabase/supabase-js": "^2.0.0"
   }
 }
