@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { getLatestSnapshot, getSnapshotsByRange } from '../services/database';
+import { snapshotRepository } from '../repositories';
 import { DashboardData, Category, Owner } from '../types';
 
 export function useDashboardData() {
@@ -18,8 +18,8 @@ export function useDashboardData() {
     setError(null);
     try {
       const [latest, recent] = await Promise.all([
-        getLatestSnapshot(),
-        getSnapshotsByRange(2),
+        snapshotRepository.getLatestSnapshot(),
+        snapshotRepository.getSnapshotsByRange(2),
       ]);
 
       if (!latest) {

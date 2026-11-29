@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { getSnapshotsByRange } from '../services/database';
+import { snapshotRepository } from '../repositories';
 import { ChartDataPoint, MonthlyDiff } from '../types';
 
 const MONTH_LABELS: Record<number, string> = {
@@ -29,7 +29,7 @@ export function useChartData(monthCount = 6) {
     setError(null);
     try {
       // Fetch one extra for diff calculation
-      const snapshots = await getSnapshotsByRange(monthCount + 1);
+      const snapshots = await snapshotRepository.getSnapshotsByRange(monthCount + 1);
 
       const allPoints: ChartDataPoint[] = snapshots.map((s) => {
         const totals = { mutual_fund: 0, stock: 0, bond: 0, cash: 0 };

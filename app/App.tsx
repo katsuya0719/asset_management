@@ -1,25 +1,27 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { View, ActivityIndicator } from 'react-native';
-import { initDatabase } from './src/services/database';
 import AppNavigator from './src/navigation/AppNavigator';
+import LoginScreen from './src/screens/LoginScreen';
+import { AuthProvider, useAuth } from './src/contexts/AuthContext';
+import { useLocalMigrationPrompt } from './src/hooks/useLocalMigrationPrompt';
 import { Colors } from './src/constants/colors';
 
-export default function App() {
-  const [dbReady, setDbReady] = useState(false);
+function AuthenticatedApp() {
+  useLocalMigrationPrompt();
+  return (
+    <NavigationContainer>
+      <AppNavigator />
+    </NavigationContainer>
+  );
+}
 
-  useEffect(() => {
-    initDatabase()
-      .then(() => setDbReady(true))
-      .catch((e) => {
-        console.error('DB init failed:', e);
-        setDbReady(true);
-      });
-  }, []);
+function Root() {
+  const { session, loading } = useAuth();
 
-  if (!dbReady) {
+  if (loading) {
     return (
       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: Colors.background }}>
         <ActivityIndicator size="large" color={Colors.ctaGreen} />
@@ -27,12 +29,16 @@ export default function App() {
     );
   }
 
+  return session ? <AuthenticatedApp /> : <LoginScreen />;
+}
+
+export default function App() {
   return (
     <SafeAreaProvider>
-      <NavigationContainer>
-        <StatusBar style="dark" />
-        <AppNavigator />
-      </NavigationContainer>
+      <StatusBar style="dark" />
+      <AuthProvider>
+        <Root />
+      </AuthProvider>
     </SafeAreaProvider>
   );
 }
